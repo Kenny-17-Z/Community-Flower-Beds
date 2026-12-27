@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圆环面积闯关</title>
+<style>
+:root{
+  --ink:#16324f;
+  --ink-soft:#3d5a78;
+  --muted:#6f86a1;
+  --blue:#1f6feb;
+  --blue-deep:#1557c0;
+  --blue-soft:#eaf2ff;
+  --blue-line:#d4e3fb;
+  --bg:#f4f8fd;
+  --panel:#ffffff;
+  --success:#1a9e6e;
+  --success-soft:#e8f7f0;
+  --success-line:#bfe8d6;
+  --error:#d9534f;
+  --error-soft:#fdeeee;
+  --error-line:#f3c9c8;
+  --radius:22px;
+  --shadow:0 18px 44px rgba(31,111,235,.10);
+  --shadow-sm:0 6px 18px rgba(31,111,235,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(900px 420px at 88% -8%, #e3efff 0%, rgba(227,239,255,0) 60%),
+    radial-gradient(720px 380px at -8% 108%, #eef5ff 0%, rgba(238,245,255,0) 55%),
+    var(--bg);
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",Arial,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+.app{width:100%;max-width:none;margin:0 auto;padding:24px clamp(20px,3vw,48px) 40px}
+
+/* 顶栏 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 auto}
+.brand>div{min-width:0}
+.brand-mark{
+  width:50px;height:50px;border-radius:15px;
+  background:linear-gradient(145deg,#2f80ed,#1557c0);
+  position:relative;box-shadow:0 10px 20px rgba(31,111,235,.28);
+  flex:none;
+}
+.brand-mark:before{
+  content:"";position:absolute;inset:11px;border-radius:50%;
+  border:5px solid #ffffff;
+}
+.brand .brand-text{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
+.brand h1{font-size:clamp(20px,2.6vw,28px);line-height:1.08;margin:0;letter-spacing:.5px;font-weight:800;white-space:nowrap}
+.brand p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.2;white-space:nowrap}
+.stats{display:flex;flex-direction:row;gap:10px;justify-content:flex-end;flex:none;align-self:center;white-space:nowrap}
+.stat-row{display:flex;align-items:center;justify-content:flex-end;min-height:0}
+.stat{
+  background:var(--panel);border:1px solid var(--blue-line);
+  padding:2px 14px;border-radius:10px;min-width:118px;
+  display:flex;align-items:baseline;justify-content:center;gap:7px;
+  box-shadow:var(--shadow-sm);white-space:nowrap;
+}
+.stat b{font-size:18px;color:var(--blue);font-weight:800;line-height:1.2}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* 屏幕切换 */
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 通用卡片 */
+.intro,.game-card,.result-card{
+  background:var(--panel);
+  border:1px solid #e4eefb;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.intro{
+  min-height:620px;
+  display:grid;grid-template-columns:minmax(0,1fr);
+  gap:56px;align-items:center;
+  padding:clamp(34px,4vw,64px);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--blue);font-size:12.5px;font-weight:800;letter-spacing:2px;
+  background:var(--blue-soft);border:1px solid var(--blue-line);
+  padding:7px 13px;border-radius:999px;margin-bottom:18px;
+}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.intro h2{font-size:clamp(34px,5.4vw,58px);line-height:1.12;margin:0 0 18px;font-weight:800;letter-spacing:.5px}
+.intro h2 em{color:var(--blue);font-style:normal}
+.intro h2 .title-line{white-space:nowrap;flex:0 0 auto}
+.intro h2 em{flex:0 0 auto}
+.intro h2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.18em;row-gap:.12em;min-width:0}
+.intro>div{min-width:0}
+.intro p{font-size:16.5px;line-height:1.9;color:var(--ink-soft);max-width:100%;min-width:0;margin:0}
+.rules{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 30px}
+.rule{
+  flex:1;min-width:140px;
+  background:#f7faff;border:1px solid var(--blue-line);
+  border-radius:16px;padding:15px 17px;
+}
+.rule strong{display:block;color:var(--blue-deep);margin-bottom:5px;font-size:15px}
+.rule span{font-size:13px;color:var(--muted)}
+.start-row{display:flex;gap:12px;flex-wrap:wrap}
+
+/* 按钮 */
+button{
+  font:inherit;border:0;cursor:pointer;
+  min-height:46px;padding:12px 22px;border-radius:13px;
+  font-weight:700;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;
+}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(0)}
+button:disabled{cursor:default;transform:none;opacity:.85}
+.primary{background:var(--blue);color:#fff;box-shadow:0 10px 20px rgba(31,111,235,.24)}
+.primary:hover{background:var(--blue-deep)}
+.secondary{background:var(--blue-soft);color:var(--blue-deep);border:1px solid var(--blue-line)}
+.secondary:hover{background:#dde9fd}
+
+/* 首页圆环图 */
+.hero-ring{width:min(340px,78vw);aspect-ratio:1;margin:auto;position:relative;display:grid;place-items:center}
+.hero-ring .outer{
+  width:100%;height:100%;border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 28%, #5aa0ff 0%, #1f6feb 58%, #1557c0 100%);
+  display:grid;place-items:center;
+  box-shadow:0 26px 48px rgba(31,111,235,.28), inset 0 2px 10px rgba(255,255,255,.35);
+}
+.hero-ring .inner{
+  width:48%;height:48%;border-radius:50%;
+  background:#f4f8fd;
+  border:10px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 0 0 1px var(--blue-line);
+}
+.badge{
+  position:absolute;top:6%;right:0;
+  background:#fff;color:var(--blue-deep);
+  border:1px solid var(--blue-line);
+  font-weight:800;font-size:13px;
+  padding:9px 15px;border-radius:999px;
+  box-shadow:var(--shadow-sm);
+}
+
+/* 进度与关卡 */
+.progress-wrap{
+  background:var(--panel);border:1px solid #e4eefb;
+  border-radius:18px;padding:14px 18px;margin-bottom:15px;
+  box-shadow:var(--shadow-sm);
+}
+.progress-line{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:14.5px}
+.progress-line #levelTitle{color:var(--blue-deep)}
+.progress-line #progressText{color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{height:9px;background:#e7f0fc;border-radius:99px;overflow:hidden;margin-top:10px}
+.progress i{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#4f93f5,#1f6feb);
+  border-radius:99px;transition:width .35s ease;
+}
+.level-tabs{display:flex;gap:8px;margin-bottom:16px;overflow:auto;padding-bottom:2px}
+.level-tab{
+  white-space:nowrap;background:#fff;border:1px solid var(--blue-line);
+  color:var(--muted);padding:8px 14px;border-radius:11px;
+  font-size:13px;font-weight:700;box-shadow:none;
+}
+.level-tab.current{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:none}
+.level-tab.done{background:var(--success-soft);color:var(--success);border-color:var(--success-line)}
+
+/* 题目卡片 */
+.game-card{padding:clamp(20px,2.4vw,34px);overflow:visible;background:transparent;border:0;box-shadow:none}
+.question-title-wrap{flex:1;min-width:0}
+.question-head{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:10px}
+.level-label{color:var(--blue);font-weight:800;letter-spacing:1.2px;font-size:13px}
+.question-count{
+  flex:none;
+  background:var(--blue-soft);color:var(--blue-deep);
+  border:1px solid var(--blue-line);
+  border-radius:11px;padding:7px 13px;font-size:14px;font-weight:800;
+}
+.question-title-row{display:flex;align-items:center;gap:14px;margin:0 0 24px;flex-wrap:nowrap;min-width:0}
+.question-count{flex:none;white-space:nowrap}
+.question-title{flex:0 1 auto;min-width:0;max-width:100%;font-size:clamp(21px,2.25vw,30px);line-height:1.45;margin:0;font-weight:800;overflow-wrap:break-word;word-break:normal;white-space:nowrap;text-overflow:clip}
+.question-title.is-overflowing{white-space:normal}
+.question-layout{display:grid;grid-template-columns:minmax(280px,min(36vw,430px)) minmax(0,1fr);gap:clamp(24px,3.5vw,56px);align-items:stretch;min-width:0}
+.diagram{
+  background:linear-gradient(145deg,#f3f8ff,#eaf2ff);
+  border:1px solid var(--blue-line);
+  border-radius:20px;min-height:340px;
+  display:grid;place-items:center;padding:28px;
+  position:sticky;top:18px;
+}
+.ring-diagram{
+  width:min(380px,92%);aspect-ratio:1;border-radius:50%;
+  background:#eaf1ff;
+  border:3px solid #2864d8;
+  position:relative;
+}
+.ring-hole{
+  position:absolute;left:50%;top:50%;width:50%;height:50%;
+  transform:translate(-50%,-50%);
+  background:#fff;border-radius:50%;
+  border:3px dashed #2864d8;z-index:1;
+}
+.radius-line{
+  position:absolute;left:50%;top:50%;height:2.5px;
+  transform-origin:0 50%;z-index:3;
+  background:#2864d8;
+}
+.radius-line.outer{width:50%;transform:rotate(0deg)}
+.radius-line.inner{width:25%;transform:rotate(-90deg)}
+.ring-center{
+  position:absolute;left:50%;top:50%;width:10px;height:10px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:#2864d8;z-index:4;
+}
+.ring-label{
+  position:absolute;z-index:5;
+  color:#174fb4;
+  padding:2px 5px;border-radius:6px;font-size:16px;font-weight:800;
+  white-space:nowrap;
+  background:rgba(255,255,255,.88);
+}
+.ring-label.outer{left:68%;top:42%}
+.ring-label.inner{left:54%;top:23%}
+.ring-label.outer{font-size:clamp(13px,1.6vw,16px)}
+.ring-label.inner{font-size:clamp(13px,1.6vw,16px)}
+
+/* 选项 */
+.options{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:row;gap:12px;align-content:center;min-width:0;width:100%}
+.option{
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:left;background:#fff;
+  border:1.5px solid var(--blue-line);color:var(--ink);
+  font-weight:600;line-height:1.55;border-radius:14px;
+  padding:16px 20px;min-height:58px;
+  overflow-wrap:break-word;word-break:normal;white-space:nowrap;
+  display:flex;align-items:center;gap:11px;
+}
+.option>span:last-child{
+  flex:0 1 auto;min-width:0;max-width:100%;
+  overflow-wrap:break-word;word-break:normal;white-space:nowrap;
+}
+.option.is-overflowing,.option.is-overflowing>span:last-child{white-space:normal}
+.option.is-overflowing{align-items:flex-start}
+.option .option-mark{
+  flex:0 0 21px;width:21px;height:21px;margin-top:2px;border-radius:6px;
+  border:1.5px solid #9bb9e5;background:#fff;position:relative;
+}
+.option.selected{border-color:var(--blue);background:#f2f7ff;box-shadow:0 6px 14px rgba(31,111,235,.08)}
+.option.selected .option-mark{background:var(--blue);border-color:var(--blue)}
+.option.selected .option-mark:after{
+  content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+.option:hover:not(:disabled){border-color:var(--blue);background:#f7faff;box-shadow:0 6px 14px rgba(31,111,235,.08)}
+.option.correct-answer{border-color:var(--success)!important;background:var(--success-soft)!important;color:#0d704c}
+.option.correct-answer .option-mark{background:var(--success);border-color:var(--success)}
+.option.wrong-answer{border-color:var(--error)!important;background:var(--error-soft)!important;color:#a83a37}
+.option.wrong-answer .option-mark{background:var(--error);border-color:var(--error)}
+.multi-submit-row{display:flex;justify-content:flex-end;margin-top:16px}
+.multi-tip{color:var(--blue-deep);font-size:13.5px;font-weight:700;margin:0 0 12px}
+.options.single-column{grid-template-columns:minmax(0,1fr)}
+.options.single-column .option>span:last-child{white-space:normal}
+
+/* 输入 */
+.formula-box{
+  background:var(--blue-soft);border:1px solid var(--blue-line);
+  border-radius:16px;padding:17px;line-height:1.8;
+  font-size:20px;text-align:center;color:var(--blue-deep);font-weight:800;
+}
+.mini-note{color:var(--muted);font-size:13.5px;margin-top:10px;line-height:1.6}
+.answer-panel{display:flex;flex-direction:column;justify-content:center;min-height:300px;min-width:0}
+.input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.answer-input{
+  height:50px;border:1.5px solid var(--blue-line);border-radius:13px;
+  padding:0 15px;font:inherit;font-size:19px;width:155px;
+  color:var(--ink);background:#fff;outline:none;
+  transition:border-color .18s,box-shadow .18s;
+}
+.answer-input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(31,111,235,.12)}
+.answer-input:disabled{background:#f3f7fd;color:var(--muted)}
+.unit{font-weight:800;color:var(--ink-soft)}
+
+/* 逐行选择算式 */
+.match-area{display:grid;gap:14px;min-width:0}
+.match-prompt{font-weight:700;color:var(--ink-soft);font-size:15px}
+/* 逐行选择：左面积名称、右算式选项 */
+.match-rows{display:grid;gap:12px;min-width:0}
+.match-row{display:grid;grid-template-columns:minmax(120px,.8fr) minmax(0,1.4fr);gap:14px;align-items:center}
+.match-label{
+  padding:15px 16px;border-radius:14px;min-height:56px;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-weight:800;font-size:15px;color:var(--blue-deep);
+  background:#f2f7ff;border:1.5px solid var(--blue-line);
+}
+.match-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.match-opt{
+  padding:14px 10px;border-radius:12px;min-height:52px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-weight:700;font-size:14.5px;color:var(--ink-soft);
+  background:#fafcff;border:1.5px dashed #b9d2f4;transition:all .15s;
+}
+.match-opt:hover{border-color:var(--blue);background:#e9f2ff}
+.match-opt.selected{outline:3px solid rgba(31,111,235,.18);background:#e2eeff;border-style:solid;border-color:var(--blue);color:var(--blue-deep)}
+.match-opt.correct-answer{border-style:solid;border-color:var(--success)!important;background:var(--success-soft)!important;color:#0d704c!important}
+.match-opt.wrong-answer{border-style:solid;border-color:var(--error)!important;background:var(--error-soft)!important;color:#a83a37!important}
+.match-submit-row{display:flex;justify-content:flex-end;margin-top:16px}
+@media(max-width:640px){
+  .match-row{grid-template-columns:1fr;gap:8px}
+  .match-options{grid-template-columns:1fr}
+}
+
+/* 反馈 */
+.feedback{
+  margin-top:20px;min-height:82px;border-radius:16px;
+  padding:15px 18px;display:none;align-items:flex-start;gap:13px;
+  border:1px solid transparent;
+}
+.feedback.show{display:flex;animation:fadeUp .25s ease}
+.feedback.good{background:var(--success-soft);border-color:var(--success-line);color:#0d704c}
+.feedback.bad{background:var(--error-soft);border-color:var(--error-line);color:#a83a37}
+.feedback .mark{
+  width:30px;height:30px;flex:none;border-radius:50%;
+  display:grid;place-items:center;font-size:17px;font-weight:900;color:#fff;
+}
+.feedback.good .mark{background:var(--success)}
+.feedback.bad .mark{background:var(--error)}
+.feedback h4{margin:0 0 5px;font-size:16.5px}
+.feedback p{margin:0;line-height:1.65;font-size:14.5px;overflow-wrap:anywhere}
+.next-row{display:flex;justify-content:flex-end;margin-top:17px}
+.next-row button{display:none}
+.next-row button.show{display:inline-block}
+
+/* 答对自动推进与星星动画 */
+.star-fly-layer{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+.flying-star{
+  position:fixed;left:0;top:0;width:38px;height:38px;
+  display:grid;place-items:center;color:#f6b93b;
+  font-size:30px;line-height:1;
+  filter:drop-shadow(0 5px 10px rgba(246,185,59,.38));
+  transform:translate(-50%,-50%) scale(.4) rotate(-18deg);
+  animation:starFly .9s cubic-bezier(.2,.75,.25,1) forwards;
+}
+.flying-star:before{content:"★"}
+@keyframes starFly{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-24deg)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(8deg)}
+  72%{opacity:1;transform:translate(var(--x),var(--y)) scale(.9) rotate(18deg)}
+  100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.25) rotate(36deg)}
+}
+.stat.star-pop{animation:starPop .55s ease}
+@keyframes starPop{
+  0%{transform:scale(1)}
+  35%{transform:scale(1.18);box-shadow:0 0 0 7px rgba(246,185,59,.14),var(--shadow-sm)}
+  100%{transform:scale(1)}
+}
+.auto-next-tip{
+  display:none;margin-top:12px;text-align:right;color:var(--blue);
+  font-size:13px;font-weight:700;
+}
+.auto-next-tip.show{display:block;animation:fadeUp .25s ease}
+.auto-next-tip:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--blue);animation:pulseDot .7s ease infinite alternate}
+@keyframes pulseDot{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+
+/* 结果页 */
+.result-card{text-align:center;min-height:560px;padding:clamp(30px,5vw,56px)}
+.result-ring{
+  width:148px;height:148px;margin:10px auto 24px;border-radius:50%;
+  background:conic-gradient(var(--blue) 0 72%,#cfe1fb 72% 100%);
+  display:grid;place-items:center;
+  box-shadow:0 18px 36px rgba(31,111,235,.22);
+}
+.result-ring:after{content:"";width:62%;height:62%;background:#fff;border-radius:50%}
+.result-card h2{font-size:clamp(30px,4.6vw,48px);margin:0 0 10px;font-weight:800}
+.result-card p{color:var(--muted);font-size:16.5px;line-height:1.7;max-width:560px;margin:0 auto}
+.result-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:26px 0 30px}
+.result-stat{
+  min-width:132px;background:#f7faff;border:1px solid var(--blue-line);
+  padding:17px 18px;border-radius:16px;
+}
+.result-stat b{display:block;font-size:26px;color:var(--blue);font-weight:800}
+.result-stat span{font-size:13px;color:var(--muted)}
+
+/* 响应式 */
+@media(max-width:1100px){
+  .stat{min-width:96px;padding:2px 12px}
+}
+@media(max-width:860px){
+  .app{padding:18px 14px 32px}
+  .topbar{align-items:center;flex-direction:row;gap:10px}
+  .stats{flex-direction:row;gap:8px;justify-content:flex-end;align-self:center}
+  .stat{min-width:0;padding:2px 10px;gap:5px}
+  .intro{grid-template-columns:1fr;min-height:auto;padding:28px 20px;gap:28px}
+  .intro h2{font-size:38px}
+  .hero-ring{width:250px}
+  .question-layout{grid-template-columns:1fr;gap:20px}
+  .options{grid-template-columns:1fr}
+  .diagram{min-height:220px;position:static;padding:18px}
+  .answer-panel{min-height:auto}
+  .ring-diagram{width:min(210px,72%)}
+  .question-title{font-size:23px;flex:1 1 auto}
+  .question-count{font-size:13px;padding:6px 10px}
+  .question-title-row{gap:10px;align-items:center;flex-wrap:wrap}
+  .game-card{padding:20px 16px}
+}
+@media(max-width:460px){
+  .rules{flex-direction:column}
+  .rule{min-width:0}
+  .topbar{gap:8px}
+  .brand{gap:8px}
+  .brand-mark{width:34px;height:34px;border-radius:10px}
+  .brand-mark:before{inset:7px;border-width:4px}
+  .brand h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stats{gap:5px}
+  .stat{padding:2px 7px;gap:3px;border-radius:8px}
+  .stat b{font-size:14px}
+  .stat span{font-size:10px}
+  .intro h2{font-size:32px}
+  .input-row{flex-direction:column;align-items:stretch}
+  .answer-input{width:100%}
+  .input-row button{width:100%}
+  .question-title-row{gap:8px}
+  .question-count{padding:5px 9px;font-size:12px}
+  .question-title{font-size:20px;flex:1 1 auto}
+  .ring-diagram{width:min(190px,82%)}
+  .ring-label{font-size:13px}
+  .option{padding:14px 15px;font-size:15px}
+  .feedback{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div class="brand-text">
+      <h1>圆环面积闯关</h1>
+      <p>六年级数学 · 圆环的面积</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="combo">0</b><span>连续答对</span></div>
+    <div class="stat"><b id="stars">0</b><span>获得星星</span></div>
+  </div>
+</header>
+
+<section id="intro" class="screen active">
+  <div class="intro">
+    <div>
+      <span class="eyebrow">GEOMETRY · 圆环面积</span>
+      <h2><span class="title-line">看懂圆环，</span><em>算准面积</em></h2>
+      <p>通过 4 个关卡、12 道题，认识外圆与内圆，掌握圆环面积公式，并解决生活中的实际问题。</p>
+      <div class="rules">
+        <div class="rule"><strong>4 个关卡</strong><span>由浅入深</span></div>
+        <div class="rule"><strong>12 道挑战</strong><span>每关 3 题</span></div>
+        <div class="rule"><strong>即时反馈</strong><span>错题有解析</span></div>
+      </div>
+      <div class="start-row">
+        <button class="primary" id="startBtn">开始闯关</button>
+        <button class="secondary" id="learnBtn">先看公式</button>
+      </div>
+    </div>
+    
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="progress-wrap">
+    <div class="progress-line">
+      <span id="levelTitle">第1关 · 认识圆环</span>
+      <span id="progressText">1 / 12</span>
+    </div>
+    <div class="progress"><i id="progressBar" style="width:8%"></i></div>
+  </div>
+  <div class="level-tabs" id="levelTabs"></div>
+  <div class="game-card">
+    <div class="question-title-row">
+      <div class="question-count" id="questionCount">第1题</div>
+      <h2 class="question-title" id="questionTitle"></h2>
+    </div>
+    <div id="questionBody"></div>
+    <div class="feedback" id="feedback">
+      <div class="mark" id="feedbackMark"></div>
+      <div>
+        <h4 id="feedbackTitle"></h4>
+        <p id="feedbackText"></p>
+      </div>
+    </div>
+    <div class="next-row"><button class="primary" id="nextBtn">继续前进</button></div>
+    <div class="auto-next-tip" id="autoNextTip">答对啦，即将进入下一题…</div>
+  </div>
+</section>
+
+<section id="result" class="screen">
+  <div class="result-card">
+    <div class="result-ring"></div>
+    <span class="eyebrow">MISSION COMPLETE</span>
+    <h2>圆环闯关完成！</h2>
+    <p id="resultMessage"></p>
+    <div class="result-stats">
+      <div class="result-stat"><b id="finalScore">0</b><span>总得分</span></div>
+      <div class="result-stat"><b id="accuracy">0%</b><span>正确率</span></div>
+      <div class="result-stat"><b id="finalStars">0</b><span>星星</span></div>
+    </div>
+    <button class="primary" id="restartBtn">再玩一次</button>
+  </div>
+</section>
+</div>
+
+<script>
+const bank=[
+ {name:'第一关 · 认识圆环',questions:[
+  {kind:'choice',title:'圆环是由哪两个图形相减得到的？',opts:['两个同心圆：外圆减去内圆','两个大小相同的圆相加','一个圆和一个正方形相减','两个不相交的圆相减'],answer:0,explain:'圆环的面积就是外圆面积减去内圆面积，两个圆的圆心相同，叫作同心圆。'},
+  {kind:'choice',title:'下列哪个公式可以表示圆环的面积？',opts:['S = πR² + πr²','S = π(R² − r²)','S = 2πR','S = π(R − r)²'],answer:1,explain:'外圆半径是 R，内圆半径是 r，所以圆环面积 S=πR²−πr²=π(R²−r²)。'},
+  {kind:'choice',title:'圆环中，关于 R 和 r 的说法，哪一项是正确的？',opts:['R 表示内圆半径，r 表示外圆半径','R 表示直径，r 表示周长','R 表示外圆直径，r 表示内圆直径','R 表示外圆半径，r 表示内圆半径'],answer:3,explain:'通常用大写 R 表示外圆半径，用小写 r 表示内圆半径，并且 R＞r。'}]},
+ {name:'第二关 · 公式配对',questions:[
+  {kind:'match',title:'为每个面积选择对应的算式',pairs:[['外圆面积','π×8²'],['内圆面积','π×3²'],['圆环面积','π×8²−π×3²']],options:['π×8²−π×3²','π×3²','π×8²'],explain:'先分别求外圆和内圆面积，再用外圆面积减去内圆面积。'},
+  {kind:'input',title:'外圆半径 R=5 cm，内圆半径 r=3 cm。取 π=3.14，圆环面积是多少？',answer:50.24,unit:'cm²',tolerance:.01,explain:'S=π(R²−r²)=3.14×(25−9)=3.14×16=50.24 cm²。'},
+  {kind:'choice',title:'圆环的外圆半径是 10 cm，内圆半径是 6 cm。求圆环面积时，括号内应填哪一项？',opts:['10−6','10²−6²','10+6','10²+6²'],answer:1,explain:'圆环面积 S=π(R²−r²)，所以括号内是外圆半径的平方减去内圆半径的平方，即 10²−6²。'}]},
+ {name:'第三关 · 计算冲刺',questions:[
+  {kind:'input',title:'一个圆环的外直径是 12 m，内直径是 6 m。取 π=3.14，面积是多少？',answer:84.78,unit:'m²',tolerance:.01,explain:'先求半径：R=6 m，r=3 m。S=3.14×(6²−3²)=3.14×27=84.78 m²。'},
+  {kind:'choice',title:'一个圆环的外半径是 7 cm，内半径是 5 cm。取 π=3.14，面积是？',opts:['37.68 cm²','75.36 cm²','113.04 cm²','153.86 cm²'],answer:0,explain:'S=3.14×(7²−5²)=3.14×24=75.36 cm²。注意：正确答案是 75.36 cm²。选项中应选择第二项。',corrected:1},
+  {kind:'input',title:'圆环外半径 R=9 dm，内半径 r=7 dm，取 π=3.14。面积是多少？',answer:100.48,unit:'dm²',tolerance:.01,explain:'S=3.14×(9²−7²)=3.14×(81−49)=3.14×32=100.48 dm²。'}]},
+ {name:'第四关 · 生活应用',questions:[
+  {kind:'choice',title:'花坛是一个外半径 4 m、内半径 2 m 的圆环，种花的面积是多少？取 π=3.14。',opts:['12.56 m²','25.12 m²','37.68 m²','50.24 m²'],answer:1,explain:'S=3.14×(4²−2²)=3.14×12=37.68 m²。注意外圆和内圆面积要相减。',corrected:2},
+  {kind:'input',title:'圆形桌面外半径 6 dm，中间圆孔半径 2 dm。桌面面积是多少？取 π=3.14。',answer:100.48,unit:'dm²',tolerance:.01,explain:'S=3.14×(6²−2²)=3.14×32=100.48 dm²。'},
+  {kind:'choice',title:'小明算圆环面积时写成 π×(R−r)²，这种做法为什么不对？',opts:['因为圆环没有面积','因为应该先求直径','因为圆环面积是两个圆面积相减，不是半径差的平方','因为 π 不能参与计算'],answer:2,explain:'(R−r)²表示半径差的平方，不等于 R²−r²。圆环面积必须按 π(R²−r²) 计算。'}]}
+];
+const state={phase:'intro',level:0,q:0,score:0,combo:0,stars:0,correct:0,answered:false,selectedMulti:[],matchPicks:[],autoTimer:null};
+const $=id=>document.getElementById(id);
+function setText(id,value){const el=$(id);if(el)el.textContent=value}
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
+function fitTextWrapping(){
+  document.querySelectorAll('.question-title,.option').forEach(el=>{
+    el.classList.remove('is-overflowing');
+    // 题目文字就是元素本身；多选题文字在 span:last-child；单选题文字直接在按钮内
+    const text=el.matches('.question-title')?el:(el.querySelector('span:last-child')||el);
+    if(!text)return;
+    // 可用宽度：题目行需扣除题号标签与间距；选项需扣除序号圆点与间距
+    let available=el.clientWidth;
+    if(el.classList.contains('question-title')){
+      const row=el.parentElement;
+      const count=row&&row.querySelector('.question-count');
+      if(count){
+        const gap=parseFloat(getComputedStyle(row).columnGap||getComputedStyle(row).gap||'0')||0;
+        available=row.clientWidth-count.offsetWidth-gap;
+      }
+    }else{
+      const mark=el.querySelector('.option-mark');
+      if(mark){
+        const gap=parseFloat(getComputedStyle(el).columnGap||getComputedStyle(el).gap||'0')||0;
+        available=el.clientWidth-mark.offsetWidth-gap;
+      }
+    }
+    // 临时解除宽度限制并强制单行，测量文字真实自然宽度（避免被 max-width 截断后误判）
+    const prev={white:text.style.whiteSpace,maxWidth:text.style.maxWidth,width:text.style.width,flex:text.style.flex};
+    text.style.whiteSpace='nowrap';
+    text.style.maxWidth='none';
+    text.style.width='max-content';
+    text.style.flex='0 0 auto';
+    const natural=text.getBoundingClientRect().width;
+    text.style.whiteSpace=prev.white;
+    text.style.maxWidth=prev.maxWidth;
+    text.style.width=prev.width;
+    text.style.flex=prev.flex;
+    if(natural>available+1)el.classList.add('is-overflowing');
+  });
+}
+window.addEventListener('resize',fitTextWrapping);
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fitTextWrapping)}
+window.addEventListener('load',fitTextWrapping);
+function updateStats(){$('combo').textContent=state.combo;$('stars').textContent=state.stars}
+function renderTabs(){ $('levelTabs').innerHTML=bank.map((l,i)=>`<div class="level-tab ${i===state.level?'current':''} ${i<state.level?'done':''}">第${i+1}关</div>`).join('') }
+function setFeedback(ok,title,text){const f=$('feedback');f.className='feedback show '+(ok?'good':'bad');$('feedbackMark').textContent=ok?'✓':'!';$('feedbackTitle').textContent=title;$('feedbackText').textContent=text}
+function nextVisible(){ $('nextBtn').classList.add('show') }
+function clearAutoNext(){if(state.autoTimer){clearTimeout(state.autoTimer);state.autoTimer=null}$('autoNextTip').classList.remove('show')}
+function render(){
+ clearAutoNext();
+ const level=bank[state.level], q=level.questions[state.q];state.answered=false;state.selectedMulti=[];state.matchPicks=[];show('game');renderTabs();setText('levelTitle',level.name);setText('progressText',`${state.level*3+state.q+1} / 12`);$('progressBar').style.width=((state.level*3+state.q+1)/12*100)+'%';setText('questionCount',`第${state.q+1}题`);setText('questionTitle',q.title);$('feedback').className='feedback';$('nextBtn').className='primary';
+ const body=$('questionBody');body.innerHTML='';
+ if(q.kind==='choice'){body.innerHTML=`<div class="question-layout"><div class="diagram"><div class="ring-diagram"><div class="ring-hole"></div><span class="radius-line outer"></span><span class="radius-line inner"></span><span class="ring-center"></span><span class="ring-label outer">外圆 R</span><span class="ring-label inner">内圆 r</span></div></div><div class="options">${q.opts.map((o,i)=>`<button class="option" data-index="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div></div>`;body.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>answerChoice(+b.dataset.index,q)))}
+ if(q.kind==='multi'){state.selectedMulti=[];body.innerHTML=`<div class="question-layout"><div class="diagram"><div class="ring-diagram"><div class="ring-hole"></div><span class="radius-line outer"></span><span class="radius-line inner"></span><span class="ring-center"></span><span class="ring-label outer">外圆 R</span><span class="ring-label inner">内圆 r</span></div></div><div><p class="multi-tip">多选题：请勾选所有正确选项，再提交答案。</p><div class="options single-column">${q.opts.map((o,i)=>`<button class="option" data-index="${i}" aria-pressed="false"><span class="option-mark"></span><span>${String.fromCharCode(65+i)}. ${o}</span></button>`).join('')}</div><div class="multi-submit-row"><button class="primary" id="submitMulti">提交答案</button></div></div></div>`;body.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>{if(state.answered)return;const i=+b.dataset.index;const pos=state.selectedMulti.indexOf(i);if(pos>=0){state.selectedMulti.splice(pos,1);b.classList.remove('selected');b.setAttribute('aria-pressed','false')}else{state.selectedMulti.push(i);b.classList.add('selected');b.setAttribute('aria-pressed','true')}}));$('submitMulti').addEventListener('click',()=>answerMulti(q))}
+ if(q.kind==='input'){body.innerHTML=`<div class="question-layout"><div class="diagram"><div class="ring-diagram"><div class="ring-hole"></div><span class="radius-line outer"></span><span class="radius-line inner"></span><span class="ring-center"></span><span class="ring-label outer">外圆 R</span><span class="ring-label inner">内圆 r</span></div></div><div class="answer-panel"><div class="formula-box">S = π(R² − r²)</div><div class="mini-note">请先列式，再输入数值答案。</div><div class="input-row" style="margin-top:18px"><input class="answer-input" id="numInput" inputmode="decimal" placeholder="输入答案"><span class="unit">${q.unit}</span><button class="primary" id="submitInput">提交答案</button></div></div></div>`;$('submitInput').addEventListener('click',()=>answerInput(q));$('numInput').addEventListener('keydown',e=>{if(e.key==='Enter')answerInput(q)})}
+ if(q.kind==='match'){
+  state.matchPicks=q.pairs.map(()=>null);
+  body.innerHTML=`<div class="match-area"><div class="match-prompt">请为下面每个面积选择对应的算式，全部选好后点击“提交答案”：</div><div class="match-rows">${q.pairs.map((p,i)=>`<div class="match-row"><div class="match-label">${p[0]}</div><div class="match-options">${q.options.map((opt,j)=>`<button type="button" class="match-opt" data-row="${i}" data-opt="${j}">${opt}</button>`).join('')}</div></div>`).join('')}</div><div class="match-submit-row"><button class="primary" id="submitMatch">提交答案</button></div></div>`;
+  body.querySelectorAll('.match-opt').forEach(btn=>btn.addEventListener('click',()=>{
+    if(state.answered)return;
+    const row=+btn.dataset.row,opt=+btn.dataset.opt;
+    state.matchPicks[row]=opt;
+    body.querySelectorAll(`.match-opt[data-row="${row}"]`).forEach(b=>b.classList.toggle('selected',+b.dataset.opt===opt));
+  }));
+  $('submitMatch').addEventListener('click',()=>answerMatch(q));
+ }
+ updateStats();
+ requestAnimationFrame(fitTextWrapping);
+}
+function answerChoice(i,q){if(state.answered)return;state.answered=true;const correct=(q.corrected??q.answer);document.querySelectorAll('.option').forEach((b,idx)=>{if(idx===correct)b.classList.add('correct-answer');if(idx===i&&idx!==correct)b.classList.add('wrong-answer');b.disabled=true});finishAnswer(i===correct,q,i===correct?'答对啦！':'再想想哦～',q.explain)}
+function answerMulti(q){
+ if(state.answered)return;
+ if(!state.selectedMulti.length){setFeedback(false,'还没有选择选项','请先勾选所有你认为正确的选项，再提交答案。');return}
+ state.answered=true;
+ const correctSet=new Set(q.answer);
+ const selectedSet=new Set(state.selectedMulti);
+ const ok=q.answer.length===selectedSet.size&&q.answer.every(i=>selectedSet.has(i));
+ document.querySelectorAll('.option').forEach((b,idx)=>{
+  b.disabled=true;
+  if(correctSet.has(idx))b.classList.add('correct-answer');
+  if(selectedSet.has(idx)&&!correctSet.has(idx))b.classList.add('wrong-answer');
+ });
+ finishAnswer(ok,q,ok?'全部选对啦！':'再检查一下选项',ok?q.explain:`正确选项是 ${q.answer.map(i=>String.fromCharCode(65+i)).join('、')}。${q.explain}`);
+}
+function answerInput(q){if(state.answered)return;const v=parseFloat($('numInput').value);if(Number.isNaN(v)){setFeedback(false,'还没有输入答案','请先输入一个数值，再提交。');return}state.answered=true;$('numInput').disabled=true;$('submitInput').disabled=true;const ok=Math.abs(v-q.answer)<=q.tolerance;finishAnswer(ok,q,ok?'计算正确！':'再检查一步',ok?q.explain:`正确答案是 ${q.answer} ${q.unit}。${q.explain}`)}
+function answerMatch(q){
+ if(state.answered)return;
+ if(state.matchPicks.some(v=>v===null)){setFeedback(false,'还有未选择的项','请为每一项都选择一个对应的算式，再提交答案。');return}
+ const correctOpt=q.pairs.map(p=>q.options.findIndex(opt=>opt===p[1]));
+ const ok=correctOpt.every((v,i)=>state.matchPicks[i]===v);
+ state.answered=true;
+ q.pairs.forEach((p,i)=>{
+  const chosen=state.matchPicks[i];
+  document.querySelectorAll(`.match-opt[data-row="${i}"]`).forEach(btn=>{
+   btn.disabled=true;
+   const j=+btn.dataset.opt;
+   if(j===correctOpt[i])btn.classList.add('correct-answer');
+   if(j===chosen&&j!==correctOpt[i])btn.classList.add('wrong-answer');
+  });
+ });
+ finishAnswer(ok,q,ok?'选择正确！':'有选项选错了',ok?q.explain:`正确选择：${q.pairs.map((p,i)=>`${p[0]} → ${p[1]}`).join('；')}。${q.explain}`);
+}
+function playStarAnimation(){
+ const layer=document.createElement('div');layer.className='star-fly-layer';document.body.appendChild(layer);
+ const source=document.querySelector('.question-layout')||$('questionTitle');
+ const target=document.querySelector('.stat:nth-child(2)')||document.querySelectorAll('.stat')[1];
+ const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
+ const sx=from.left+from.width/2,sy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
+ for(let i=0;i<5;i++){
+  const star=document.createElement('span');star.className='flying-star';
+  star.style.left=sx+'px';star.style.top=sy+'px';
+  star.style.setProperty('--x',(tx-sx)+'px');star.style.setProperty('--y',(ty-sy)+'px');
+  star.style.animationDelay=(i*70)+'ms';
+  layer.appendChild(star);
+ }
+ setTimeout(()=>layer.remove(),1500);
+ target.classList.remove('star-pop');void target.offsetWidth;target.classList.add('star-pop');
+}
+function finishAnswer(ok,q,title,text){
+ if(ok){
+  state.correct++;state.combo++;state.score+=10+(state.combo>=3?5:0);state.stars+=1;
+  setFeedback(true,title,(state.combo>=3?`连续答对 ${state.combo} 题！`:'')+text);
+  playTone(true);updateStats();playStarAnimation();
+  $('autoNextTip').classList.add('show');
+  state.autoTimer=setTimeout(()=>{state.autoTimer=null;advance()},1450);
+ }else{
+  state.combo=0;setFeedback(false,title,text);playTone(false);nextVisible();updateStats();
+ }
+}
+function playTone(ok){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type=ok?'sine':'square';o.frequency.value=ok?880:220;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.25);o.start();o.stop(c.currentTime+.27)}catch(e){}}
+function advance(){if(!state.answered)return;if(state.q<2){state.q++;render()}else if(state.level<3){state.level++;state.q=0;render()}else{showResult()}}
+function showResult(){state.phase='completed';$('finalScore').textContent=state.score;$('accuracy').textContent=Math.round(state.correct/12*100)+'%';$('finalStars').textContent=state.stars;$('resultMessage').textContent=state.correct>=10?'你已经掌握了圆环面积的核心方法！':state.correct>=7?'基础方法掌握得不错，再练几题会更稳。':'别着急，记住“外圆减内圆”，再挑战一次吧！';show('result')}
+$('startBtn').addEventListener('click',()=>{clearAutoNext();state.phase='playing';state.level=0;state.q=0;state.score=0;state.combo=0;state.stars=0;state.correct=0;render()});$('restartBtn').addEventListener('click',()=>{clearAutoNext();state.phase='intro';state.level=0;state.q=0;state.score=0;state.combo=0;state.stars=0;state.correct=0;updateStats();show('intro')});$('nextBtn').addEventListener('click',()=>{clearAutoNext();advance()});$('learnBtn').addEventListener('click',()=>alert('圆环面积公式：S=π(R²−r²)。R 是外圆半径，r 是内圆半径，计算时先分别求两个圆的面积，再用外圆面积减去内圆面积。'));
+window.__interactionState={phase:'intro',level:0,question:0};
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
