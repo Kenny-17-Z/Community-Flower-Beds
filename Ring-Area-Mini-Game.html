@@ -39,6 +39,7 @@ body{
 }
 .app{width:100%;max-width:none;margin:0 auto;padding:24px clamp(20px,3vw,48px) 40px}
 
+
 /* 顶栏 */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
 .brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 auto}
@@ -81,7 +82,7 @@ body{
 }
 .intro{
   min-height:620px;
-  display:grid;grid-template-columns:minmax(0,1fr);
+  display:grid;grid-template-columns:1.08fr .92fr;
   gap:56px;align-items:center;
   padding:clamp(34px,4vw,64px);
 }
@@ -94,11 +95,7 @@ body{
 .eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue)}
 .intro h2{font-size:clamp(34px,5.4vw,58px);line-height:1.12;margin:0 0 18px;font-weight:800;letter-spacing:.5px}
 .intro h2 em{color:var(--blue);font-style:normal}
-.intro h2 .title-line{white-space:nowrap;flex:0 0 auto}
-.intro h2 em{flex:0 0 auto}
-.intro h2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.18em;row-gap:.12em;min-width:0}
-.intro>div{min-width:0}
-.intro p{font-size:16.5px;line-height:1.9;color:var(--ink-soft);max-width:100%;min-width:0;margin:0}
+.intro p{font-size:16.5px;line-height:1.9;color:var(--ink-soft);max-width:600px;margin:0}
 .rules{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 30px}
 .rule{
   flex:1;min-width:140px;
@@ -173,7 +170,7 @@ button:disabled{cursor:default;transform:none;opacity:.85}
 
 /* 题目卡片 */
 .game-card{padding:clamp(20px,2.4vw,34px);overflow:visible;background:transparent;border:0;box-shadow:none}
-.question-title-wrap{flex:1;min-width:0}
+.question-title-wrap{flex:0 0 auto;min-width:0}
 .question-head{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:10px}
 .level-label{color:var(--blue);font-weight:800;letter-spacing:1.2px;font-size:13px}
 .question-count{
@@ -182,11 +179,11 @@ button:disabled{cursor:default;transform:none;opacity:.85}
   border:1px solid var(--blue-line);
   border-radius:11px;padding:7px 13px;font-size:14px;font-weight:800;
 }
-.question-title-row{display:flex;align-items:center;gap:14px;margin:0 0 24px;flex-wrap:nowrap;min-width:0}
+.question-title-row{display:flex;align-items:flex-start;gap:14px;margin:0 0 24px;flex-wrap:nowrap;min-width:0}
 .question-count{flex:none;white-space:nowrap}
-.question-title{flex:0 1 auto;min-width:0;max-width:100%;font-size:clamp(21px,2.25vw,30px);line-height:1.45;margin:0;font-weight:800;overflow-wrap:break-word;word-break:normal;white-space:nowrap;text-overflow:clip}
+.question-title{flex:1 1 auto;min-width:0;max-width:100%;font-size:clamp(21px,2.25vw,30px);line-height:1.45;margin:0;font-weight:800;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
 .question-title.is-overflowing{white-space:normal}
-.question-layout{display:grid;grid-template-columns:minmax(280px,min(36vw,430px)) minmax(0,1fr);gap:clamp(24px,3.5vw,56px);align-items:stretch;min-width:0}
+.question-layout{display:grid;grid-template-columns:minmax(0,min(36vw,430px)) minmax(0,1fr);gap:clamp(24px,3.5vw,56px);align-items:stretch;min-width:0}
 .diagram{
   background:linear-gradient(145deg,#f3f8ff,#eaf2ff);
   border:1px solid var(--blue-line);
@@ -237,12 +234,12 @@ button:disabled{cursor:default;transform:none;opacity:.85}
   border:1.5px solid var(--blue-line);color:var(--ink);
   font-weight:600;line-height:1.55;border-radius:14px;
   padding:16px 20px;min-height:58px;
-  overflow-wrap:break-word;word-break:normal;white-space:nowrap;
+  overflow-wrap:anywhere;word-break:break-word;white-space:normal;
   display:flex;align-items:center;gap:11px;
 }
 .option>span:last-child{
-  flex:0 1 auto;min-width:0;max-width:100%;
-  overflow-wrap:break-word;word-break:normal;white-space:nowrap;
+  flex:1 1 auto;min-width:0;max-width:100%;
+  overflow-wrap:anywhere;word-break:break-word;white-space:normal;
 }
 .option.is-overflowing,.option.is-overflowing>span:last-child{white-space:normal}
 .option.is-overflowing{align-items:flex-start}
@@ -289,29 +286,30 @@ button:disabled{cursor:default;transform:none;opacity:.85}
 .match-area{display:grid;gap:14px;min-width:0}
 .match-prompt{font-weight:700;color:var(--ink-soft);font-size:15px}
 /* 逐行选择：左面积名称、右算式选项 */
-.match-rows{display:grid;gap:12px;min-width:0}
+.match-rows{display:grid;gap:11px;min-width:0}
 .match-row{display:grid;grid-template-columns:minmax(120px,.8fr) minmax(0,1.4fr);gap:14px;align-items:center}
 .match-label{
-  padding:15px 16px;border-radius:14px;min-height:56px;
+  padding:12px;border-radius:14px;min-height:50px;
   display:flex;align-items:center;justify-content:center;text-align:center;
   font-weight:800;font-size:15px;color:var(--blue-deep);
   background:#f2f7ff;border:1.5px solid var(--blue-line);
+  overflow-wrap:anywhere;word-break:break-word;
 }
-.match-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.match-options{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
 .match-opt{
-  padding:14px 10px;border-radius:12px;min-height:52px;cursor:pointer;
+  padding:11px 10px;border-radius:12px;min-height:48px;cursor:pointer;
   display:flex;align-items:center;justify-content:center;text-align:center;
   font-weight:700;font-size:14.5px;color:var(--ink-soft);
   background:#fafcff;border:1.5px dashed #b9d2f4;transition:all .15s;
+  overflow-wrap:anywhere;word-break:break-word;
 }
 .match-opt:hover{border-color:var(--blue);background:#e9f2ff}
 .match-opt.selected{outline:3px solid rgba(31,111,235,.18);background:#e2eeff;border-style:solid;border-color:var(--blue);color:var(--blue-deep)}
 .match-opt.correct-answer{border-style:solid;border-color:var(--success)!important;background:var(--success-soft)!important;color:#0d704c!important}
 .match-opt.wrong-answer{border-style:solid;border-color:var(--error)!important;background:var(--error-soft)!important;color:#a83a37!important}
-.match-submit-row{display:flex;justify-content:flex-end;margin-top:16px}
+.match-submit-row{display:flex;justify-content:flex-end;margin-top:12px}
 @media(max-width:640px){
-  .match-row{grid-template-columns:1fr;gap:8px}
-  .match-options{grid-template-columns:1fr}
+  .match-row{grid-template-columns:minmax(96px,.75fr) minmax(0,1.25fr);gap:8px}
 }
 
 /* 反馈 */
@@ -387,18 +385,17 @@ button:disabled{cursor:default;transform:none;opacity:.85}
 
 /* 响应式 */
 @media(max-width:1100px){
-  .stat{min-width:96px;padding:2px 12px}
+  .stats{flex-wrap:wrap;justify-content:flex-end}
+  .stat{min-width:82px;padding:9px 12px}
 }
 @media(max-width:860px){
   .app{padding:18px 14px 32px}
-  .topbar{align-items:center;flex-direction:row;gap:10px}
-  .stats{flex-direction:row;gap:8px;justify-content:flex-end;align-self:center}
-  .stat{min-width:0;padding:2px 10px;gap:5px}
+  .topbar{align-items:flex-start;flex-direction:column}
+  .stats{width:100%;justify-content:flex-start}
   .intro{grid-template-columns:1fr;min-height:auto;padding:28px 20px;gap:28px}
   .intro h2{font-size:38px}
   .hero-ring{width:250px}
   .question-layout{grid-template-columns:1fr;gap:20px}
-  .options{grid-template-columns:1fr}
   .diagram{min-height:220px;position:static;padding:18px}
   .answer-panel{min-height:auto}
   .ring-diagram{width:min(210px,72%)}
@@ -410,16 +407,9 @@ button:disabled{cursor:default;transform:none;opacity:.85}
 @media(max-width:460px){
   .rules{flex-direction:column}
   .rule{min-width:0}
-  .topbar{gap:8px}
-  .brand{gap:8px}
-  .brand-mark{width:34px;height:34px;border-radius:10px}
-  .brand-mark:before{inset:7px;border-width:4px}
-  .brand h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .brand p{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .stats{gap:5px}
-  .stat{padding:2px 7px;gap:3px;border-radius:8px}
-  .stat b{font-size:14px}
-  .stat span{font-size:10px}
+  .drag-items,.drop-targets{grid-template-columns:1fr}
+  .stats{width:100%}
+  .stat{flex:1;min-width:0;padding:9px 8px}
   .intro h2{font-size:32px}
   .input-row{flex-direction:column;align-items:stretch}
   .answer-input{width:100%}
@@ -454,7 +444,7 @@ button:disabled{cursor:default;transform:none;opacity:.85}
   <div class="intro">
     <div>
       <span class="eyebrow">GEOMETRY · 圆环面积</span>
-      <h2><span class="title-line">看懂圆环，</span><em>算准面积</em></h2>
+      <h2>看懂圆环，<br><em>算准面积</em></h2>
       <p>通过 4 个关卡、12 道题，认识外圆与内圆，掌握圆环面积公式，并解决生活中的实际问题。</p>
       <div class="rules">
         <div class="rule"><strong>4 个关卡</strong><span>由浅入深</span></div>
@@ -586,7 +576,7 @@ function render(){
  const body=$('questionBody');body.innerHTML='';
  if(q.kind==='choice'){body.innerHTML=`<div class="question-layout"><div class="diagram"><div class="ring-diagram"><div class="ring-hole"></div><span class="radius-line outer"></span><span class="radius-line inner"></span><span class="ring-center"></span><span class="ring-label outer">外圆 R</span><span class="ring-label inner">内圆 r</span></div></div><div class="options">${q.opts.map((o,i)=>`<button class="option" data-index="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div></div>`;body.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>answerChoice(+b.dataset.index,q)))}
  if(q.kind==='multi'){state.selectedMulti=[];body.innerHTML=`<div class="question-layout"><div class="diagram"><div class="ring-diagram"><div class="ring-hole"></div><span class="radius-line outer"></span><span class="radius-line inner"></span><span class="ring-center"></span><span class="ring-label outer">外圆 R</span><span class="ring-label inner">内圆 r</span></div></div><div><p class="multi-tip">多选题：请勾选所有正确选项，再提交答案。</p><div class="options single-column">${q.opts.map((o,i)=>`<button class="option" data-index="${i}" aria-pressed="false"><span class="option-mark"></span><span>${String.fromCharCode(65+i)}. ${o}</span></button>`).join('')}</div><div class="multi-submit-row"><button class="primary" id="submitMulti">提交答案</button></div></div></div>`;body.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>{if(state.answered)return;const i=+b.dataset.index;const pos=state.selectedMulti.indexOf(i);if(pos>=0){state.selectedMulti.splice(pos,1);b.classList.remove('selected');b.setAttribute('aria-pressed','false')}else{state.selectedMulti.push(i);b.classList.add('selected');b.setAttribute('aria-pressed','true')}}));$('submitMulti').addEventListener('click',()=>answerMulti(q))}
- if(q.kind==='input'){body.innerHTML=`<div class="question-layout"><div class="diagram"><div class="ring-diagram"><div class="ring-hole"></div><span class="radius-line outer"></span><span class="radius-line inner"></span><span class="ring-center"></span><span class="ring-label outer">外圆 R</span><span class="ring-label inner">内圆 r</span></div></div><div class="answer-panel"><div class="formula-box">S = π(R² − r²)</div><div class="mini-note">请先列式，再输入数值答案。</div><div class="input-row" style="margin-top:18px"><input class="answer-input" id="numInput" inputmode="decimal" placeholder="输入答案"><span class="unit">${q.unit}</span><button class="primary" id="submitInput">提交答案</button></div></div></div>`;$('submitInput').addEventListener('click',()=>answerInput(q));$('numInput').addEventListener('keydown',e=>{if(e.key==='Enter')answerInput(q)})}
+ if(q.kind==='input'){body.innerHTML=`<div class="question-layout"><div class="diagram"><div class="ring-diagram"><div class="ring-hole"></div><span class="radius-line outer"></span><span class="radius-line inner"></span><span class="ring-center"></span><span class="ring-label outer">外圆 R</span><span class="ring-label inner">内圆 r</span></div></div><div class="answer-panel"><div class="formula-box">S = π(R² − r²)</div><div class="mini-note">请先列式，再输入数值答案。</div><div class="input-row"><input class="answer-input" id="numInput" inputmode="decimal" placeholder="输入答案"><span class="unit">${q.unit}</span><button class="primary" id="submitInput">提交答案</button></div></div></div>`;$('submitInput').addEventListener('click',()=>answerInput(q));$('numInput').addEventListener('keydown',e=>{if(e.key==='Enter')answerInput(q)})}
  if(q.kind==='match'){
   state.matchPicks=q.pairs.map(()=>null);
   body.innerHTML=`<div class="match-area"><div class="match-prompt">请为下面每个面积选择对应的算式，全部选好后点击“提交答案”：</div><div class="match-rows">${q.pairs.map((p,i)=>`<div class="match-row"><div class="match-label">${p[0]}</div><div class="match-options">${q.options.map((opt,j)=>`<button type="button" class="match-opt" data-row="${i}" data-opt="${j}">${opt}</button>`).join('')}</div></div>`).join('')}</div><div class="match-submit-row"><button class="primary" id="submitMatch">提交答案</button></div></div>`;
@@ -637,7 +627,7 @@ function answerMatch(q){
 function playStarAnimation(){
  const layer=document.createElement('div');layer.className='star-fly-layer';document.body.appendChild(layer);
  const source=document.querySelector('.question-layout')||$('questionTitle');
- const target=document.querySelector('.stat:nth-child(2)')||document.querySelectorAll('.stat')[1];
+ const target=document.querySelector('.stat:nth-child(1)')||document.querySelectorAll('.stat')[0];
  const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
  const sx=from.left+from.width/2,sy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
  for(let i=0;i<5;i++){
@@ -669,4 +659,3 @@ window.__interactionState={phase:'intro',level:0,question:0};
 </script>
 </body>
 </html>
-<!-- （注：内容由AI生成） -->
