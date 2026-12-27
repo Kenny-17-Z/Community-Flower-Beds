@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拆解图形：认知圆环结构</title>
+  <style>
+    :root {
+      --blue: #2457c5;
+      --blue-dark: #1744ad;
+      --cyan: #0891b2;
+      --orange: #f97316;
+      --green: #16a34a;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #dbe4ef;
+      --card: rgba(255, 255, 255, 0.96);
+      --shadow: 0 14px 34px rgba(30, 64, 175, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      /* 图三背板：顶部校徽条 + 浅蓝底 + 底部蓝条 */
+      background: #eef6fc url("bg.jpg") center center / 100% 100% no-repeat fixed;
+    }
+
+    .app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      padding: clamp(58px, 7.2vh, 82px) clamp(28px, 4.2vw, 84px) clamp(46px, 6.6vh, 72px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 标题行：蓝色倒三角 + 标题 */
+    .title-row {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 1.4vw, 22px);
+      margin: 0 0 clamp(14px, 2.4vh, 28px) clamp(6px, 1vw, 16px);
+    }
+
+    .title-triangle {
+      width: 0;
+      height: 0;
+      border-left: clamp(16px, 1.7vw, 28px) solid transparent;
+      border-right: clamp(16px, 1.7vw, 28px) solid transparent;
+      border-top: clamp(26px, 3.4vh, 44px) solid #1d4ed8;
+      flex: 0 0 auto;
+    }
+
+    .page-title {
+      margin: 0;
+      color: #3b63b8;
+      font-size: clamp(30px, 4.6vh, 52px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, .6);
+    }
+
+    .main-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+      gap: clamp(16px, 2vw, 30px);
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(219, 228, 239, .95);
+      border-radius: clamp(20px, 2.5vw, 32px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .stage-card {
+      min-height: 0;
+      padding: clamp(10px, 1.5vh, 18px);
+    }
+
+    .status-pill {
+      position: absolute;
+      left: clamp(12px, 1.7vw, 22px);
+      top: clamp(12px, 1.8vh, 20px);
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: clamp(34px, 4.8vh, 46px);
+      padding: clamp(7px, 1.1vh, 10px) clamp(13px, 1.5vw, 19px);
+      border-radius: 999px;
+      color: #1744ad;
+      background: rgba(235, 244, 255, .96);
+      border: 1px solid #c9ddff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, .10);
+      font-size: clamp(13px, 1.8vh, 18px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #60a5fa;
+    }
+
+    .status-pill.active {
+      color: #15803d;
+      background: #dcfce7;
+    }
+
+    .status-pill.active .status-dot { background: #22c55e; }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: clamp(16px, 2vw, 25px);
+      background:
+        linear-gradient(rgba(148, 163, 184, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, .08) 1px, transparent 1px),
+        #ffffff;
+      background-size: 34px 34px, 34px 34px, auto;
+      border: 2px dashed #c8d7ea;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      user-select: none;
+    }
+
+    .outer-circle {
+      fill: rgba(37, 99, 235, .10);
+      stroke: #2457c5;
+      stroke-width: 5;
+    }
+
+    .center-cross {
+      stroke: #8fa3bf;
+      stroke-width: 2;
+      stroke-dasharray: 7 8;
+      pointer-events: none;
+    }
+
+    .center-dot { fill: #52647d; pointer-events: none; }
+
+    .radius-line {
+      stroke: #2457c5;
+      stroke-width: 3;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+
+    .radius-label {
+      fill: #1744ad;
+      font-size: 19px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .radius-leader {
+      stroke: #2457c5;
+      stroke-width: 2;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+
+    .ring-fill {
+      fill: rgba(249, 115, 22, .28);
+      stroke: none;
+      transition: opacity .2s ease;
+    }
+
+    .inner-hole {
+      fill: #ffffff;
+      stroke: var(--orange);
+      stroke-width: 4;
+      transition: stroke-width .15s ease;
+    }
+
+    .inner-hole.snap-ready {
+      stroke: var(--green);
+      stroke-width: 7;
+      filter: drop-shadow(0 0 8px rgba(34, 197, 94, .45));
+    }
+
+    .drag-circle {
+      cursor: grab;
+      transition: filter .15s ease, stroke-width .15s ease;
+    }
+
+    .drag-circle:hover { filter: brightness(1.04); }
+    .drag-circle.dragging { cursor: grabbing; filter: drop-shadow(0 12px 14px rgba(15, 23, 42, .24)); }
+
+    .drag-label {
+      font-size: 15px;
+      font-weight: 800;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .stage-hint {
+      position: absolute;
+      left: clamp(14px, 2vw, 24px);
+      bottom: clamp(14px, 2.1vh, 22px);
+      max-width: calc(100% - 178px);
+      padding: clamp(8px, 1.25vh, 12px) clamp(14px, 1.6vw, 20px);
+      border-radius: 999px;
+      color: #52647d;
+      background: rgba(255, 255, 255, .94);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, .08);
+      font-size: clamp(12px, 1.7vh, 17px);
+      text-align: left;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .reset-btn {
+      position: absolute;
+      right: clamp(12px, 1.7vw, 22px);
+      bottom: clamp(12px, 1.9vh, 20px);
+      z-index: 6;
+      border: 0;
+      border-radius: 999px;
+      padding: clamp(8px, 1.35vh, 12px) clamp(18px, 2vw, 28px);
+      color: #fff;
+      font-size: clamp(13px, 1.8vh, 18px);
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #2865d8, #1744ad);
+      box-shadow: 0 10px 22px rgba(23, 68, 173, .28);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .reset-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(37, 99, 235, .3); }
+    .reset-btn:active { transform: translateY(0); }
+
+    .tray-card {
+      min-height: 0;
+      padding: clamp(12px, 1.8vh, 22px);
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, .96);
+    }
+
+    .tray {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: clamp(10px, 1.7vh, 20px);
+      flex: 1;
+    }
+
+    .circle-item {
+      position: relative;
+      min-height: 0;
+      padding: clamp(8px, 1.2vh, 16px) clamp(8px, 1vw, 14px) clamp(10px, 1.5vh, 18px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border-radius: clamp(18px, 2.2vw, 28px);
+      background: #ffffff;
+      border: 2px solid #e1e7f0;
+      cursor: grab;
+      touch-action: none;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, opacity .16s ease;
+    }
+
+    .circle-item:hover {
+      transform: translateY(-4px);
+      border-color: #93c5fd;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, .13);
+    }
+
+    .circle-item.dragging {
+      opacity: .45;
+      cursor: grabbing;
+    }
+
+    .circle-item.used {
+      opacity: .58;
+      cursor: default;
+    }
+
+    .mini-svg {
+      width: 100%;
+      height: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    .mini-circle {
+      fill: #f7e8df;
+      stroke-width: 4;
+    }
+
+    .item-name {
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(18px, 2.55vh, 27px);
+      line-height: 1.15;
+      margin-top: clamp(2px, .5vh, 6px);
+      color: #172033;
+    }
+
+    .item-radius {
+      text-align: center;
+      color: #64748b;
+      font-size: clamp(15px, 2.05vh, 22px);
+      line-height: 1.2;
+      margin-top: clamp(3px, .6vh, 7px);
+      font-weight: 600;
+    }
+
+    .used-tag {
+      position: absolute;
+      top: clamp(8px, 1.2vh, 13px);
+      right: clamp(8px, 1.1vw, 14px);
+      padding: clamp(4px, .7vh, 7px) clamp(9px, 1vw, 14px);
+      border-radius: 999px;
+      color: #15803d;
+      background: #dcfce7;
+      font-size: clamp(12px, 1.55vh, 17px);
+      font-weight: 800;
+      box-shadow: 0 5px 12px rgba(22, 163, 74, .10);
+      display: none;
+    }
+
+    .circle-item.used .used-tag {
+      display: inline-block;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 999;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(.92);
+      background: rgba(249, 115, 22, .13);
+      border: 4px solid var(--orange);
+      box-shadow: 0 18px 35px rgba(15, 23, 42, .24);
+      display: grid;
+      place-items: center;
+      color: #c2410c;
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .drag-ghost.ready {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, .13);
+      color: #15803d;
+    }
+
+    @media (max-height: 520px) {
+      .app { padding-top: 52px; padding-bottom: 26px; }
+      .title-row { margin-bottom: 10px; }
+      .item-name { margin-top: 1px; }
+      .item-radius { margin-top: 1px; }
+      .stage-hint { max-width: calc(100% - 150px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="title-row">
+      <span class="title-triangle" aria-hidden="true"></span>
+      <h1 class="page-title">拆解图形：认知圆环结构</h1>
+    </div>
+
+    <main class="main-grid">
+      <section class="card stage-card" aria-label="圆环观察区">
+        <div class="stage-wrap" id="stageWrap">
+          <div class="status-pill" id="statusPill">
+            <span class="status-dot"></span>
+            <span id="statusText">等待拖入内圆</span>
+          </div>
+          <svg id="stageSvg" viewBox="0 0 600 500" role="img" aria-label="固定外圆和可拖动内圆">
+            <line class="center-cross" x1="300" y1="55" x2="300" y2="445"></line>
+            <line class="center-cross" x1="105" y1="250" x2="495" y2="250"></line>
+
+            <circle class="outer-circle" cx="300" cy="250" r="175"></circle>
+            <line class="radius-line" id="outerRadiusLine" x1="300" y1="250" x2="475" y2="250"></line>
+            <line class="radius-leader" x1="430" y1="250" x2="448" y2="214"></line>
+            <text class="radius-label" id="outerRadiusLabel" x="452" y="208" text-anchor="start">R = 10 cm</text>
+
+            <path class="ring-fill" id="ringFill" d=""></path>
+            <circle class="inner-hole" id="innerHole" cx="300" cy="250" r="0" style="display:none;"></circle>
+            <circle class="center-dot" cx="300" cy="250" r="4"></circle>
+
+            <g id="dragGroup" style="display:none;">
+              <circle class="drag-circle" id="dragCircle" cx="300" cy="250" r="70"></circle>
+              <text class="drag-label" id="dragLabel" x="300" y="255" fill="#9a3412">r = 4 cm</text>
+            </g>
+          </svg>
+          <div class="stage-hint" id="stageHint">从右侧选择内圆，拖入外圆</div>
+          <button class="reset-btn" id="resetBtn" type="button">重新开始</button>
+        </div>
+      </section>
+
+      <section class="card tray-card" aria-label="内圆选择区">
+        <div class="tray" id="tray"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const OUTER_R = 10;
+    const SCALE = 17.5; // 10 cm 对应 175 个 SVG 单位
+    const CENTER = { x: 300, y: 250 };
+
+    const innerCircles = [
+      { id: "a", name: "内圆 A", r: 2, color: "#f97316" },
+      { id: "b", name: "内圆 B", r: 4, color: "#0891b2" },
+      { id: "c", name: "内圆 C", r: 6, color: "#7c3aed" },
+      { id: "d", name: "内圆 D", r: 8, color: "#db2777" }
+    ];
+
+    const tray = document.getElementById("tray");
+    const stageWrap = document.getElementById("stageWrap");
+    const svg = document.getElementById("stageSvg");
+    const ringFill = document.getElementById("ringFill");
+    const innerHole = document.getElementById("innerHole");
+    const dragGroup = document.getElementById("dragGroup");
+    const dragCircle = document.getElementById("dragCircle");
+    const dragLabel = document.getElementById("dragLabel");
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const stageHint = document.getElementById("stageHint");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let selected = null;
+    let dragging = false;
+    let pointerId = null;
+    let ghost = null;
+
+    function svgPoint(event) {
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * 600 / rect.width,
+        y: (event.clientY - rect.top) * 500 / rect.height
+      };
+    }
+
+    function radiusToSvg(r) {
+      return r * SCALE;
+    }
+
+    function circlePath(cx, cy, r) {
+      return `M ${cx - r} ${cy}
+              a ${r} ${r} 0 1 0 ${r * 2} 0
+              a ${r} ${r} 0 1 0 ${-r * 2} 0 Z`;
+    }
+
+    function showPlacedCircle(item) {
+      selected = item;
+      const rr = radiusToSvg(item.r);
+
+      ringFill.setAttribute("d", `${circlePath(CENTER.x, CENTER.y, radiusToSvg(OUTER_R))} ${circlePath(CENTER.x, CENTER.y, rr)}`);
+      ringFill.style.fill = hexToRgba(item.color, .25);
+
+      innerHole.setAttribute("cx", CENTER.x);
+      innerHole.setAttribute("cy", CENTER.y);
+      innerHole.setAttribute("r", rr);
+      innerHole.setAttribute("stroke", item.color);
+      innerHole.style.display = "block";
+
+      dragGroup.style.display = "none";
+      statusPill.classList.add("active");
+      statusText.textContent = `已放入 ${item.name}`;
+      stageHint.textContent = "已形成圆环，可更换内圆观察";
+      markUsed(item.id);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+
+    function markUsed(id) {
+      document.querySelectorAll(".circle-item").forEach(el => {
+        el.classList.toggle("used", el.dataset.id === id);
+      });
+    }
+
+    function resetAll() {
+      selected = null;
+      ringFill.setAttribute("d", "");
+      innerHole.style.display = "none";
+      dragGroup.style.display = "none";
+      statusPill.classList.remove("active");
+      statusText.textContent = "等待拖入内圆";
+      stageHint.textContent = "从右侧选择内圆，拖入外圆";
+      document.querySelectorAll(".circle-item").forEach(el => {
+        el.classList.remove("used");
+      });
+    }
+
+    function createTray() {
+      innerCircles.forEach(item => {
+        const el = document.createElement("div");
+        el.className = "circle-item";
+        el.dataset.id = item.id;
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", `拖动${item.name}，半径${item.r}厘米`);
+
+        const rr = radiusToSvg(item.r) * .42;
+        el.innerHTML = `
+          <span class="used-tag" aria-hidden="true">已放入</span>
+          <svg class="mini-svg" viewBox="0 0 160 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <circle class="mini-circle" cx="80" cy="75" r="${rr}" style="stroke:${item.color};"></circle>
+          </svg>
+          <div class="item-name">${item.name}</div>
+          <div class="item-radius">r = ${item.r} cm</div>
+        `;
+
+        el.addEventListener("pointerdown", startDrag);
+        el.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            showPlacedCircle(item);
+          }
+        });
+
+        tray.appendChild(el);
+      });
+    }
+
+    function startDrag(event) {
+      if (event.button !== undefined && event.button !== 0) return;
+      const item = innerCircles.find(c => c.id === event.currentTarget.dataset.id);
+      if (!item || dragging) return;
+
+      event.preventDefault();
+      dragging = true;
+      pointerId = event.pointerId;
+      selected = item;
+
+      event.currentTarget.classList.add("dragging");
+      statusPill.classList.remove("active");
+      statusText.textContent = `正在拖动 ${item.name}`;
+      stageHint.textContent = "拖入外圆，松手后自动居中";
+
+      ghost = document.createElement("div");
+      ghost.className = "drag-ghost";
+      ghost.textContent = `r=${item.r}`;
+      document.body.appendChild(ghost);
+      moveGhost(event.clientX, event.clientY);
+
+      const point = svgPoint(event);
+      const rr = radiusToSvg(item.r);
+      dragGroup.style.display = "block";
+      dragCircle.setAttribute("cx", point.x);
+      dragCircle.setAttribute("cy", point.y);
+      dragCircle.setAttribute("r", rr);
+      dragCircle.setAttribute("fill", hexToRgba(item.color, .18));
+      dragCircle.setAttribute("stroke", item.color);
+      dragCircle.setAttribute("stroke-width", 4);
+      dragCircle.classList.add("dragging");
+      dragLabel.setAttribute("x", point.x);
+      dragLabel.setAttribute("y", point.y + 5);
+      dragLabel.textContent = `r = ${item.r} cm`;
+
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", cancelDrag);
+    }
+
+    function moveGhost(x, y) {
+      if (!ghost) return;
+      ghost.style.left = `${x}px`;
+      ghost.style.top = `${y}px`;
+    }
+
+    function isInsideStage(x, y) {
+      const rect = stageWrap.getBoundingClientRect();
+      return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    }
+
+    function onPointerMove(event) {
+      if (!dragging || event.pointerId !== pointerId) return;
+      event.preventDefault();
+
+      moveGhost(event.clientX, event.clientY);
+      const point = svgPoint(event);
+      dragCircle.setAttribute("cx", point.x);
+      dragCircle.setAttribute("cy", point.y);
+      dragLabel.setAttribute("x", point.x);
+      dragLabel.setAttribute("y", point.y + 5);
+
+      const ready = isInsideStage(event.clientX, event.clientY);
+      ghost.classList.toggle("ready", ready);
+      innerHole.classList.toggle("snap-ready", ready);
+      if (ready) {
+        stageHint.textContent = "松开后自动居中";
+      } else {
+        stageHint.textContent = "继续拖入外圆区域";
+      }
+    }
+
+    function onPointerUp(event) {
+      if (!dragging || event.pointerId !== pointerId) return;
+      const inside = isInsideStage(event.clientX, event.clientY);
+      finishDrag(event.currentTarget, inside);
+    }
+
+    function cancelDrag() {
+      finishDrag(null, false);
+    }
+
+    function finishDrag(sourceEl, placed) {
+      const item = selected;
+      dragging = false;
+      pointerId = null;
+
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", cancelDrag);
+
+      if (ghost) {
+        ghost.remove();
+        ghost = null;
+      }
+
+      dragCircle.classList.remove("dragging");
+      innerHole.classList.remove("snap-ready");
+
+      document.querySelectorAll(".circle-item.dragging").forEach(el => el.classList.remove("dragging"));
+
+      if (placed && item) {
+        showPlacedCircle(item);
+      } else {
+        dragGroup.style.display = "none";
+        statusPill.classList.remove("active");
+        statusText.textContent = "等待拖入内圆";
+        stageHint.textContent = "从右侧选择内圆，拖入外圆";
+      }
+    }
+
+    resetBtn.addEventListener("click", resetAll);
+    createTray();
+  </script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
